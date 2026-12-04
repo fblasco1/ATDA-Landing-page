@@ -32,22 +32,47 @@ export function phoneError(value: string) {
   return null;
 }
 
+export function buyerFieldErrors(input: {
+  name?: string;
+  email?: string;
+  dni?: string;
+  phone?: string;
+}): Partial<Record<keyof BuyerFields, string>> {
+  const errors: Partial<Record<keyof BuyerFields, string>> = {};
+  const name = input.name?.trim() ?? "";
+  const email = input.email?.trim().toLowerCase() ?? "";
+  const dni = input.dni?.trim() ?? "";
+  const rawPhone = input.phone?.trim() ?? "";
+
+  if (name.length < 2) errors.name = "Ingresá tu nombre y apellido.";
+  if (!email) errors.email = "Ingresá tu email.";
+  else if (!EMAIL.test(email)) errors.email = "Email inválido.";
+  if (!dni) errors.dni = "Ingresá tu DNI.";
+  else {
+    const dniMessage = dniError(dni);
+    if (dniMessage) errors.dni = dniMessage;
+  }
+  if (!rawPhone) errors.phone = "Ingresá tu teléfono.";
+  else {
+    const phoneMessage = phoneError(rawPhone);
+    if (phoneMessage) errors.phone = phoneMessage;
+  }
+  return errors;
+}
+
 export function parseBuyer(input: {
   name?: string;
   email?: string;
   dni?: string;
   phone?: string;
 }): { ok: true; buyer: BuyerFields } | { ok: false; error: string } {
-  const name = input.name?.trim() ?? "";
-  const email = input.email?.trim().toLowerCase() ?? "";
-  const dni = input.dni?.trim() ?? "";
-  const phone = normalizePhone(input.phone ?? "");
-  if (!name || !email || !dni || !input.phone?.trim()) {
-    return { ok: false, error: "Completá todos los datos." };
-  }
-  if (!EMAIL.test(email)) return { ok: false, error: "Email inválido." };
-  const dniMessage = dniError(dni);
-  if (dniMessage) return { ok: false, error: dniMessage };
-  if (!phone) return { ok: false, error: phoneError(input.phone ?? "") ?? "El teléfono tiene que ser un número." };
+  const errors = buyerFieldErrors(input);
+  const first = (["name", "email", "dni", "phone"] as const).find((key) => errors[key]);
+  if (first) return { ok: false, error: errors[first] ?? "Completá todos los datos." };
+
+  const name = input.name!.trim();
+  const email = input.email!.trim().toLowerCase();
+  const dni = input.dni!.trim();
+  const phone = normalizePhone(input.phone ?? "")!;
   return { ok: true, buyer: { name, email, dni, phone } };
 }

@@ -6,6 +6,7 @@ import { PrivacyConsent } from "@/components/legal/privacy-consent";
 import type { LandingSettings } from "@/lib/sanity/types";
 import { sectionBandClass, sectionCardClass, type SectionBand } from "./section-band";
 import { buttonClass } from "@/components/ui/button";
+import { formInputClass, formInputErrorClass } from "@/components/ui/form-styles";
 
 export function Contact({
   settings,
@@ -125,7 +126,7 @@ export function Contact({
                   autoComplete="name"
                   disabled={disabled}
                   aria-invalid={Boolean(fieldErrors.name)}
-                  className={inputClass}
+                  className={`${inputClass} ${fieldErrors.name ? inputErrorClass : ""}`}
                 />
               </Field>
               <Field label="Email" htmlFor="email" error={fieldErrors.email}>
@@ -139,7 +140,7 @@ export function Contact({
                   autoComplete="email"
                   disabled={disabled}
                   aria-invalid={Boolean(fieldErrors.email)}
-                  className={inputClass}
+                  className={`${inputClass} ${fieldErrors.email ? inputErrorClass : ""}`}
                 />
               </Field>
               <Field label="Teléfono (opcional)" htmlFor="phone" error={fieldErrors.phone}>
@@ -152,7 +153,7 @@ export function Contact({
                   autoComplete="tel"
                   disabled={disabled}
                   aria-invalid={Boolean(fieldErrors.phone)}
-                  className={inputClass}
+                  className={`${inputClass} ${fieldErrors.phone ? inputErrorClass : ""}`}
                 />
               </Field>
               <Field label="Tema del contacto" htmlFor="subject" error={fieldErrors._subject}>
@@ -164,7 +165,7 @@ export function Contact({
                   required
                   disabled={disabled}
                   aria-invalid={Boolean(fieldErrors._subject)}
-                  className={inputClass}
+                  className={`${inputClass} ${fieldErrors._subject ? inputErrorClass : ""}`}
                 >
                   <option value="" disabled>
                     Seleccioná un tema...
@@ -188,7 +189,7 @@ export function Contact({
                   minLength={10}
                   disabled={disabled}
                   aria-invalid={Boolean(fieldErrors.message)}
-                  className={inputClass}
+                  className={`${inputClass} ${fieldErrors.message ? inputErrorClass : ""}`}
                 />
               </Field>
             </div>
@@ -257,8 +258,8 @@ export function Contact({
 const FIELD_ORDER = ["name", "email", "phone", "_subject", "message", "privacyAccepted"];
 const FIELD_IDS: Record<string, string> = { _subject: "subject" };
 
-const inputClass =
-  "w-full rounded-md border border-gray-500 bg-gray-900 p-3 text-white placeholder:text-gray-400 transition focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-60";
+const inputClass = formInputClass;
+const inputErrorClass = formInputErrorClass;
 
 function Field({
   label,

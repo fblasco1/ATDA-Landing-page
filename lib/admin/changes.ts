@@ -73,6 +73,7 @@ const FIELD_LABELS: Record<string, Record<string, string>> = {
     quota: "Cupo",
     imageUrl: "Imagen",
     eventWhen: "Fecha y horario",
+    eventAt: "Fecha de realización",
     eventWhere: "Lugar",
     shortDescription: "Descripción corta",
     description: "Descripción larga",

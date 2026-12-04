@@ -67,15 +67,23 @@ export async function listDocumentsSafe(type: string) {
 
 export async function createDocument(type: string, data: Record<string, unknown>) {
   const client = getWriteClient();
+  const cleaned = Object.fromEntries(Object.entries(data).filter(([, value]) => value !== null && value !== undefined));
   return client.create({
     _type: type,
-    ...data,
+    ...cleaned,
   });
 }
 
 export async function patchDocument(id: string, data: Record<string, unknown>) {
   const client = getWriteClient();
-  return client.patch(id).set(data).commit();
+  const unsetKeys = Object.entries(data)
+    .filter(([, value]) => value === null)
+    .map(([key]) => key);
+  const setData = Object.fromEntries(Object.entries(data).filter(([, value]) => value !== null));
+  let patch = client.patch(id);
+  if (Object.keys(setData).length > 0) patch = patch.set(setData);
+  if (unsetKeys.length > 0) patch = patch.unset(unsetKeys);
+  return patch.commit();
 }
 
 export class ReferencedByEnrollmentsError extends Error {

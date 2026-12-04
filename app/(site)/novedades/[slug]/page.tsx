@@ -28,7 +28,7 @@ export default async function ActivityArticlePage({ params }: Props) {
   const dateLabel = formatDateES(article.publishedAt);
 
   return (
-    <div className="min-h-screen bg-gray-950">
+    <div className="min-h-screen bg-gray-900">
       <main id="contenido" tabIndex={-1} className="py-12 md:py-16">
         <article className="container mx-auto px-6">
           <div className="flex flex-col items-start gap-8">

@@ -8,7 +8,7 @@ import { IconPicker } from "./icon-picker";
 export type Field = {
   name: string;
   label: string;
-  type?: "text" | "textarea" | "number" | "checkbox" | "select" | "creatable-select" | "icon" | "logo";
+  type?: "text" | "textarea" | "number" | "checkbox" | "select" | "creatable-select" | "icon" | "logo" | "datetime";
   options?: Array<{ value: string; label: string }>;
   rows?: number;
   maxLength?: number;
@@ -17,6 +17,14 @@ export type Field = {
   /** Solo se muestra si el select `field` tiene alguno de estos valores. */
   showWhen?: { field: string; in: string[] };
 };
+
+function toDatetimeLocalValue(value: unknown) {
+  if (typeof value !== "string" || !value.trim()) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
 
 type Item = Record<string, unknown> & { _id: string };
 
@@ -75,6 +83,9 @@ export function CollectionManager({
       } else if (field.type === "number") {
         const value = form.get(field.name);
         data[field.name] = value ? Number(value) : undefined;
+      } else if (field.type === "datetime") {
+        const value = String(form.get(field.name) ?? "").trim();
+        data[field.name] = value ? new Date(value).toISOString() : null;
       } else if (field.type === "creatable-select") {
         data[field.name] = String(form.get(field.name) ?? "").trim();
       } else if (field.type === "logo") {
@@ -462,6 +473,20 @@ function FieldGrid({
             />
           );
         }
+        if (field.type === "datetime") {
+          return (
+            <label key={field.name}>
+              <span className="mb-1 block text-sm text-gray-400">{field.label}</span>
+              <input
+                name={field.name}
+                type="datetime-local"
+                defaultValue={toDatetimeLocalValue(value)}
+                className="w-full rounded-md border border-gray-700 bg-gray-900 p-2 text-white"
+              />
+              {field.hint ? <span className="mt-1 block text-xs text-gray-500">{field.hint}</span> : null}
+            </label>
+          );
+        }
         return (
           <label key={field.name}>
             <span className="mb-1 block text-sm text-gray-400">{field.label}</span>
@@ -471,6 +496,7 @@ function FieldGrid({
               defaultValue={value == null ? "" : String(value)}
               className="w-full rounded-md border border-gray-700 bg-gray-900 p-2 text-white"
             />
+            {field.hint ? <span className="mt-1 block text-xs text-gray-500">{field.hint}</span> : null}
           </label>
         );
       })}

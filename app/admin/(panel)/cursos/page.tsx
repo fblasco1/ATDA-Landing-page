@@ -11,10 +11,11 @@ export default async function AdminCoursesPage() {
       <p className="mb-6 text-gray-400">
         Cursos y actividades. Se muestran en la sección Propuestas de la landing y en /propuestas. Cada una tiene una
         descripción corta (hasta 200 caracteres, en la tarjeta) y una larga (en la página de inscripción). Los inactivos
-        quedan como historial: aparecen al final, en gris y sin inscripción. Las categorías se crean al vuelo y sirven
-        para filtrar. El precio de socios se aplica a quien se inscribe con el email y DNI de un socio activo. Si una
-        propuesta no se puede borrar, es porque tiene inscripciones: el panel te va a pedir confirmación para borrarlas
-        junto con ella.
+        quedan como historial: aparecen al final, en gris y sin inscripción. Si cargás la fecha de realización, al
+        pasarla se cierra la inscripción sola (aunque siga marcada como activa). También se intenta inferir la fecha
+        desde “Fecha y horario”. Las categorías se crean al vuelo y sirven para filtrar. El precio de socios se aplica a
+        quien se inscribe con el email y DNI de un socio activo. Si una propuesta no se puede borrar, es porque tiene
+        inscripciones: el panel te va a pedir confirmación para borrarlas junto con ella.
       </p>
       <CollectionManager
         type="course"
@@ -48,6 +49,12 @@ export default async function AdminCoursesPage() {
             name: "eventWhen",
             label: "Fecha y horario",
             hint: "Opcional. Se muestra resaltada en la tarjeta y al abrir la propuesta. No la repitas en las descripciones.",
+          },
+          {
+            name: "eventAt",
+            label: "Fecha de realización",
+            type: "datetime",
+            hint: "Opcional pero recomendada. Al pasar esta fecha/hora se cierra la inscripción automáticamente.",
           },
           {
             name: "eventWhere",

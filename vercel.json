@@ -1,4 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "nextjs"
+  "framework": "nextjs",
+  "redirects": [
+    {
+      "source": "/proveedoresyservicios",
+      "destination": "https://sites.google.com/view/directorio-de-proveedores-19/full-page-embed",
+      "permanent": true
+    }
+  ]
 }

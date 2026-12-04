@@ -1,3 +1,4 @@
+import { isEnrollmentOpen } from "@/lib/courses/enrollment";
 import { isActiveMember } from "@/lib/courses/member-check";
 import { coursePriceFor, isFreeCourse } from "@/lib/courses/pricing";
 import { parseBuyer } from "@/lib/enrollments/buyer";
@@ -27,8 +28,8 @@ export async function POST(request: Request) {
     if (!body.courseId) return Response.json({ error: "Completá todos los datos" }, { status: 400 });
 
     const course = await getCourseById(body.courseId);
-    if (!course || !course.active) {
-      return Response.json({ error: "El curso no está disponible" }, { status: 404 });
+    if (!course || !isEnrollmentOpen(course)) {
+      return Response.json({ error: "Las inscripciones a esta actividad están cerradas" }, { status: 404 });
     }
     if (isFreeCourse(course)) {
       return Response.json({ error: "Esta actividad no es arancelada" }, { status: 400 });

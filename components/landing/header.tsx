@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ATDALogo } from "@/components/Icons";
 import { buttonClass } from "@/components/ui/button";
 
@@ -71,7 +71,9 @@ export function Header({
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
- const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   const navItems = buildNavItems(labels).filter((item) => {
     if (item.requires === "network") return showNetwork;
@@ -85,19 +87,39 @@ export function Header({
     const onScroll = () => setIsScrolled(window.scrollY > 10);
     onScroll();
     window.addEventListener("scroll", onScroll);
-   return () => {
+    return () => {
       window.removeEventListener("scroll", onScroll);
     };
   }, []);
 
   useEffect(() => {
     if (!isOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setIsOpen(false);
     };
+    const onPointerDown = (event: MouseEvent | TouchEvent) => {
+      const target = event.target as Node;
+      if (menuRef.current?.contains(target) || toggleRef.current?.contains(target)) return;
+      setIsOpen(false);
+    };
+
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("touchstart", onPointerDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("touchstart", onPointerDown);
+    };
   }, [isOpen]);
+
+  useEffect(() => {
+    setIsOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     if (pathname !== "/") {
@@ -208,6 +230,7 @@ export function Header({
           </div>
 
           <button
+            ref={toggleRef}
             type="button"
             onClick={() => setIsOpen((open) => !open)}
             className="rounded-md p-1 text-gray-300 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 lg:hidden"
@@ -226,9 +249,19 @@ export function Header({
         </div>
       </div>
 
+      {isOpen ? (
+        <button
+          type="button"
+          aria-label="Cerrar menú"
+          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          onClick={() => setIsOpen(false)}
+        />
+      ) : null}
+
       <div
+        ref={menuRef}
         id="menu-mobile"
-        className={`absolute inset-x-0 top-full overflow-hidden shadow-lg transition-all duration-300 ease-in-out lg:hidden ${
+        className={`absolute inset-x-0 top-full z-50 overflow-hidden shadow-lg transition-all duration-300 ease-in-out lg:hidden ${
           isOpen ? "visible max-h-screen opacity-100" : "pointer-events-none invisible max-h-0 opacity-0"
         }`}
       >

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default async function WithdrawalPage() {
   const { settings } = await getSiteContent();
   return (
-    <div className="min-h-screen bg-gray-950">
+    <div className="min-h-screen bg-gray-900">
       <main id="contenido" tabIndex={-1} className="px-6 py-12 md:py-16">
         <div className="container mx-auto max-w-3xl">
           <h1 className="text-4xl font-extrabold leading-tight text-white md:text-5xl">Botón de arrepentimiento</h1>

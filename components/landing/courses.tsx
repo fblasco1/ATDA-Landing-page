@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { courseCardCopy } from "@/lib/courses/copy";
+import { isCourseFinished } from "@/lib/courses/enrollment";
 import { isModoCheckoutEnabled } from "@/lib/payments/flags";
 import type { Course } from "@/lib/sanity/types";
+import { CategoryBadge } from "@/components/ui/category-badge";
 import { CourseLogistics } from "./course-logistics";
 import { CoursePrice } from "./course-price";
 import { sectionBandClass, sectionCardClass, type SectionBand } from "./section-band";
@@ -39,13 +41,23 @@ export function Courses({
             <CourseCard key={course._id} course={course} band={band} />
           ))}
         </div>
+        {showHeading ? (
+          <div className="mt-12 flex flex-wrap items-center justify-center gap-3">
+            <Link href="/propuestas" className={buttonClass({ size: "lg" })}>
+              Ver todas las propuestas
+            </Link>
+            <Link href="/propuestas#recursos" className={buttonClass({ variant: "secondary", size: "lg" })}>
+              Ver recursos
+            </Link>
+          </div>
+        ) : null}
       </div>
     </section>
   );
 }
 
 function CourseCard({ course, band }: { course: Course; band: SectionBand }) {
-  const finished = !course.active;
+  const finished = isCourseFinished(course);
   const copy = courseCardCopy(course);
 
   return (
@@ -62,16 +74,8 @@ function CourseCard({ course, band }: { course: Course; band: SectionBand }) {
         </div>
       ) : null}
       <div className="mb-2 flex flex-wrap gap-2">
-        {course.category ? (
-          <span className="inline-block w-fit rounded-full bg-teal-500/20 px-3 py-1 text-xs font-semibold text-teal-300">
-            {course.category}
-          </span>
-        ) : null}
-        {finished ? (
-          <span className="inline-block w-fit rounded-full bg-gray-500/30 px-3 py-1 text-xs font-semibold text-gray-300">
-            Finalizado
-          </span>
-        ) : null}
+        {course.category ? <CategoryBadge label={course.category} /> : null}
+        {finished ? <CategoryBadge label="Finalizado" tone="muted" /> : null}
       </div>
       <h3 className="text-xl font-bold text-white">{course.title}</h3>
       <div className="mt-3 flex flex-1 flex-col gap-3">
