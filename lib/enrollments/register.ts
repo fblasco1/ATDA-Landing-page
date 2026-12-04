@@ -1,3 +1,4 @@
+import { isEnrollmentOpen } from "@/lib/courses/enrollment";
 import { isActiveMember } from "@/lib/courses/member-check";
 import { coursePriceFor, isFreeCourse } from "@/lib/courses/pricing";
 import { isModoCheckoutEnabled } from "@/lib/payments/flags";
@@ -24,8 +25,12 @@ export async function registerPublicEnrollment(body: {
   if (!body.courseId) return { ok: false as const, status: 400, error: "Completá todos los datos." };
 
   const course = await getCourseById(body.courseId);
-  if (!course || !course.active) {
-    return { ok: false as const, status: 404, error: "La actividad no está disponible." };
+  if (!course || !isEnrollmentOpen(course)) {
+    return {
+      ok: false as const,
+      status: 404,
+      error: "Las inscripciones a esta actividad están cerradas.",
+    };
   }
 
   const isMember = await isActiveMember(parsed.buyer.email, parsed.buyer.dni);

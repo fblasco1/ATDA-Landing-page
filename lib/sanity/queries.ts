@@ -120,6 +120,7 @@ const courseProjection = `{
   shortDescription,
   description,
   eventWhen,
+  eventAt,
   eventWhere,
   category,
   priceMode,

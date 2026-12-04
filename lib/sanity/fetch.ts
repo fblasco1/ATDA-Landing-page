@@ -1,4 +1,5 @@
 import { revalidateTag, unstable_cache } from "next/cache";
+import { isEnrollmentOpen } from "@/lib/courses/enrollment";
 import { getReadClient } from "./client";
 import { defaultLandingSettings, mergeLandingSettings } from "./defaults";
 import { isSanityConfigured } from "./env";
@@ -32,9 +33,12 @@ const emptyLanding = (): LandingContent => ({
   courses: [],
 });
 
-/** Los cursos inactivos se muestran como historial, siempre después de los activos. */
-function activeFirst(courses: Course[]) {
-  return [...courses.filter((course) => course.active), ...courses.filter((course) => !course.active)];
+/** Con inscripción abierta primero; finalizados (inactivos o fecha pasada) al final. */
+function openEnrollmentFirst(courses: Course[]) {
+  return [
+    ...courses.filter((course) => isEnrollmentOpen(course)),
+    ...courses.filter((course) => !isEnrollmentOpen(course)),
+  ];
 }
 
 async function loadLandingContent(): Promise<LandingContent> {
@@ -53,7 +57,7 @@ async function loadLandingContent(): Promise<LandingContent> {
       settings: mergeLandingSettings(settings),
       projects: projects ?? [],
       partners: partners ?? [],
-      courses: activeFirst(courses ?? []),
+      courses: openEnrollmentFirst(courses ?? []),
     };
   } catch (error) {
     console.error("Error al leer Sanity", error);

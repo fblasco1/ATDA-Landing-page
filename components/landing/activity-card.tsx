@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CategoryBadge } from "@/components/ui/category-badge";
 import { formatDateShortES } from "@/lib/utils";
 import type { Project } from "@/lib/sanity/types";
 
@@ -32,8 +33,8 @@ export function ActivityCard({ project }: { project: Project }) {
           </div>
         )}
         {project.category ? (
-          <span className="absolute left-3 top-3 rounded-full bg-teal-500 px-3 py-1 text-xs font-bold uppercase tracking-wide text-gray-950 shadow">
-            {project.category}
+          <span className="absolute left-3 top-3">
+            <CategoryBadge label={project.category} tone="solid" />
           </span>
         ) : null}
       </div>

@@ -106,6 +106,11 @@ export type Course = {
   description: string;
   /** Fecha y horario. Se muestra resaltada en la tarjeta y en la propuesta. */
   eventWhen?: string;
+  /**
+   * Fecha/hora de realización (ISO). Si está cargada (o se puede inferir de `eventWhen`),
+   * al pasarla se cierra la inscripción aunque `active` siga en true.
+   */
+  eventAt?: string;
   /** Lugar. Se muestra resaltado, aparte de la descripción. */
   eventWhere?: string;
   category?: string;
