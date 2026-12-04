@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { Course } from "@/lib/sanity/types";
 import { FilterChip } from "@/components/ui/filter-chip";
@@ -52,14 +51,6 @@ export function CoursesArchive({
         </div>
       ) : (
         <Courses courses={filtered} band="base" showHeading={false} />
-      )}
-
-      {active ? null : (
-        <div className="px-6 pb-4 text-center">
-          <Link href="#recursos" className="text-sm font-medium text-teal-300 hover:text-teal-200">
-            Ir a recursos
-          </Link>
-        </div>
       )}
     </div>
   );
